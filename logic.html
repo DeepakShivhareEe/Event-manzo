@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Management System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body, html { height: 100%; overflow: hidden; }
+
+        /* Dynamic Changing Background */
+        .bg-slider {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-size: cover;
+            background-position: center;
+            filter: brightness(0.6);
+            transition: background-image 2s ease-in-out;
+            animation: zoom-effect 20s infinite alternate;
+        }
+
+        @keyframes zoom-effect {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+
+        .wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 30px;
+            width: 400px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        h2 { margin-bottom: 20px; font-size: 1.8rem; letter-spacing: 1px; }
+
+        /* Role & Form Switcher */
+        .toggle-box {
+            display: flex;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 10px;
+            cursor: pointer;
+            z-index: 2;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .active-marker {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            background: #ff4b2b;
+            border-radius: 50px;
+            left: 0;
+            transition: 0.4s ease;
+        }
+
+        /* Inputs */
+        input {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            color: white;
+            outline: none;
+        }
+
+        input::placeholder { color: #eee; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: #ff4b2b;
+            border: none;
+            color: white;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+        }
+
+        .submit-btn:hover { background: #e63e20; }
+
+        .switch-text { margin-top: 15px; font-size: 0.85rem; }
+        .switch-text span { color: #ff4b2b; cursor: pointer; font-weight: bold; }
+
+        /* Form Visibility */
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="bg-slider" id="bgSlider"></div>
+
+    <div class="wrapper">
+        <div class="container">
+            <h2 id="mainTitle">User Login</h2>
+
+            <div class="toggle-box" id="roleSelection">
+                <div class="active-marker" id="roleMarker"></div>
+                <div class="toggle-btn" onclick="setRole('user')">User</div>
+                <div class="toggle-btn" onclick="setRole('admin')">Admin</div>
+            </div>
+
+            <form id="loginForm">
+                <input type="email" placeholder="Email Address" required>
+                <input type="password" placeholder="Password" required>
+                <button type="submit" class="submit-btn">LOGIN</button>
+                <p class="switch-text">New here? <span onclick="toggleForm('register')">Create New Account</span></p>
+            </form>
+
+            <form id="registerForm" class="hidden">
+                <input type="text" placeholder="Full Name" required>
+                <input type="email" placeholder="Email Address" required>
+                <input type="password" placeholder="Create Password" required>
+                <button type="submit" class="submit-btn">REGISTER</button>
+                <p class="switch-text">Already have an account? <span onclick="toggleForm('login')">Login Now</span></p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // 1. Dynamic Background Changer
+        const images = [
+            'https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1600&q=80', // Concert
+            'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80', // Party
+            'https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1600&q=80', // Corporate
+            'https://images.unsplash.com/photo-1475721027187-4024733924f3?auto=format&fit=crop&w=1600&q=80'  // Wedding
+        ];
+        
+        let imgIndex = 0;
+        const bgSlider = document.getElementById('bgSlider');
+
+        function changeBg() {
+            bgSlider.style.backgroundImage = `url('${images[imgIndex]}')`;
+            imgIndex = (imgIndex + 1) % images.length;
+        }
+        setInterval(changeBg, 5000); // Change every 5 seconds
+        changeBg();
+
+        // 2. Role Toggle (User/Admin)
+        let currentRole = 'user';
+        function setRole(role) {
+            const marker = document.getElementById('roleMarker');
+            const title = document.getElementById('mainTitle');
+            currentRole = role;
+            
+            if(role === 'admin') {
+                marker.style.left = '50%';
+                title.innerText = 'Admin Login';
+            } else {
+                marker.style.left = '0';
+                title.innerText = 'User Login';
+            }
+        }
+
+        // 3. Form Toggle (Login/Register)
+        function toggleForm(type) {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const roleSelection = document.getElementById('roleSelection');
+            const title = document.getElementById('mainTitle');
+
+            if(type === 'register') {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                roleSelection.classList.add('hidden'); // Register is usually for Users
+                title.innerText = 'Create Account';
+            } else {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                roleSelection.classList.remove('hidden');
+                title.innerText = (currentRole === 'user') ? 'User Login' : 'Admin Login';
+            }
+        }
+    </script>
+</body>
+</html>

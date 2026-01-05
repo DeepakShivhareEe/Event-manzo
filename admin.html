@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Venue Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { height: 100vh; overflow: hidden; display: flex; justify-content: center; align-items: center; }
+        .bg-wrapper { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; background: #000; overflow: hidden; }
+        .bg-image { position: absolute; width: 110%; height: 110%; background: url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1600&q=80'); background-size: cover; background-position: center; animation: moveBg 20s infinite alternate linear; filter: brightness(0.5); }
+        @keyframes moveBg { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.1) translate(-2%, -2%); } }
+        .bokeh { position: absolute; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
+        .bokeh span { position: absolute; display: block; list-style: none; width: 20px; height: 20px; background: rgba(255, 255, 255, 0.2); border-radius: 50%; bottom: -150px; animation: animateBokeh 25s linear infinite; }
+        @keyframes animateBokeh { 0% { transform: translateY(0) rotate(0deg); opacity: 1; border-radius: 50%; } 100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; border-radius: 50%; } }
+        .admin-box { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.2); padding: 30px; width: 90%; max-width: 800px; border-radius: 25px; color: white; box-shadow: 0 25px 45px rgba(0,0,0,0.5); max-height: 90vh; overflow-y: auto; }
+        h2 { text-align: center; margin-bottom: 20px; font-weight: 700; color: #fff; text-shadow: 2px 2px 10px rgba(0,0,0,0.5); }
+        h2 span { color: #ff4b2b; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .full { grid-column: span 2; }
+        input, textarea, select { width: 100%; padding: 12px; background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px; color: white; outline: none; transition: 0.3s; }
+        input:focus, select:focus { border-color: #ff4b2b; background: rgba(255, 255, 255, 0.3); }
+        option { background: #1a1a1a; color: white; }
+        .upload-area { border: 2px dashed #ff4b2b; padding: 20px; text-align: center; border-radius: 15px; cursor: pointer; background: rgba(255, 75, 43, 0.1); }
+        .btn { width: 100%; padding: 15px; background: #ff4b2b; border: none; color: #fff; font-size: 1.1rem; font-weight: bold; border-radius: 12px; cursor: pointer; margin-top: 20px; transition: 0.3s; }
+        .btn:hover { background: #ff416c; transform: translateY(-2px); }
+        .preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; margin-top: 15px; }
+        .preview-img { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; border: 2px solid #fff; }
+    </style>
+</head>
+<body>
+    <div class="bg-wrapper"><div class="bg-image"></div><div class="bokeh" id="bokehContainer"></div></div>
+    <div class="admin-box">
+        <h2><span>Admin</span> - Post Venue</h2>
+        <form id="venueForm">
+            <div class="form-grid">
+                <div class="input-group">
+                    <label><i class="fa fa-building"></i> Venue Name</label>
+                    <input type="text" id="venueName" placeholder="Enter Venue Name" required>
+                </div>
+                <div class="input-group">
+                    <label><i class="fa fa-list"></i> Event Type</label>
+                    <select id="eventType" required>
+                        <option value="Wedding">Wedding</option>
+                        <option value="Birthday">Birthday</option>
+                        <option value="Seminar">Corporate Seminar</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label><i class="fa fa-map-marker-alt"></i> Location</label>
+                    <input type="text" id="venueLocation" placeholder="e.g. Gorakhpur" required>
+                </div>
+                
+                <div class="input-group">
+                    <label><i class="fa fa-users"></i> Capacity (Guests)</label>
+                    <input type="number" id="capacity" placeholder="e.g. 500" required>
+                </div>
+
+                <div class="input-group">
+                    <label><i class="fa fa-tag"></i> Starting Price (₹)</label>
+                    <input type="number" id="startPrice" placeholder="Min Rent" required>
+                </div>
+                <div class="input-group">
+                    <label><i class="fa fa-coins"></i> Max Price (₹)</label>
+                    <input type="number" id="endPrice" placeholder="Max Rent">
+                </div>
+                <div class="input-group full">
+                    <label><i class="fa fa-info-circle"></i> Description</label>
+                    <textarea id="description" placeholder="Tell about features..."></textarea>
+                </div>
+                <div class="input-group full">
+                    <label><i class="fa fa-images"></i> Venue Photos</label>
+                    <div class="upload-area" onclick="document.getElementById('imgInput').click()">
+                        <p>Click to select photos</p>
+                    </div>
+                    <input type="file" id="imgInput" multiple accept="image/*" style="display:none" onchange="previewImages()">
+                    <div class="preview-grid" id="previewBox"></div>
+                </div>
+            </div>
+            <button type="submit" class="btn" id="submitBtn">PUBLISH VENUE</button>
+        </form>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore-compat.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBSBpp91D500CXhgQbYbZi1RNW9IDJRarI",
+            authDomain: "event-manazo.firebaseapp.com",
+            projectId: "event-manazo",
+            storageBucket: "event-manazo.appspot.com"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // 1. Image Preview aur Storage Array
+        let selectedImagesBase64 = [];
+
+        function previewImages() {
+            const box = document.getElementById('previewBox');
+            const files = document.getElementById('imgInput').files;
+            box.innerHTML = "";
+            selectedImagesBase64 = []; // Purani images clear karein
+
+            Array.from(files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = document.createElement('img');
+                    img.src = e.target.result; 
+                    img.className = 'preview-img';
+                    box.appendChild(img);
+                    
+                    // Array mein save karein taaki database mein bhej sakein
+                    selectedImagesBase64.push(e.target.result);
+                }
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 2. Submit Logic
+        document.getElementById('venueForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            
+            if (selectedImagesBase64.length === 0) {
+                return alert("Please select at least one photo!");
+            }
+
+            btn.innerText = "Publishing..."; btn.disabled = true;
+
+            const venueData = {
+                name: document.getElementById('venueName').value,
+                type: document.getElementById('eventType').value,
+                location: document.getElementById('venueLocation').value.toLowerCase().trim(),
+                capacity: document.getElementById('capacity').value,
+                basePrice: document.getElementById('startPrice').value,
+                maxPrice: document.getElementById('endPrice').value,
+                description: document.getElementById('description').value,
+                // IMAGE LOGIC: Pehli image 'img' field mein aur baaki 'gallery' mein
+                img: selectedImagesBase64[0], 
+                gallery: selectedImagesBase64,
+                createdAt: new Date()
+            };
+
+            try {
+                await db.collection("venues").add(venueData);
+                alert("Venue Published Successfully! Images are now live.");
+                document.getElementById('venueForm').reset();
+                document.getElementById('previewBox').innerHTML = "";
+                selectedImagesBase64 = [];
+            } catch (error) {
+                alert("Error: " + error.message);
+            } finally {
+                btn.innerText = "PUBLISH VENUE"; btn.disabled = false;
+            }
+        });
+
+        // Bokeh animation logic
+        function createBokeh() {
+            const container = document.getElementById('bokehContainer');
+            for(let i = 0; i < 20; i++) {
+                const dot = document.createElement('span');
+                dot.style.left = Math.random() * 100 + 'vw';
+                dot.style.animationDelay = Math.random() * 20 + 's';
+                dot.style.width = Math.random() * 50 + 10 + 'px';
+                dot.style.height = dot.style.width;
+                container.appendChild(dot);
+            }
+        }
+        createBokeh();
+    </script>
+</body>
+</html>
